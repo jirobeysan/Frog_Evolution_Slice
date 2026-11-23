@@ -169,6 +169,32 @@
     .controls-note{ margin-left:0; width:100%; }
     .banner{ font-size:.82rem; }
   }
+  /* ---------- Short landscape screens (phones held sideways) ----------
+     横画面のスマホは幅が640pxを超えるため上のモバイル規則が効かず、
+     ステージが画面の高さをはみ出してスタートボタンに届かなかった。
+     ステージ幅を画面の高さから制限してHUD+ステージが縦に収まるようにし、
+     オーバーレイはモバイル規則と同じく画面全体に出す（2026-11-23、シュンの要望）。 */
+  @media (orientation:landscape) and (max-height:500px){
+    .wrap{ padding-top:8px; }
+    .stage-wrap{
+      width:min(100%, calc((100vh - 130px) * 1.5484));
+      width:min(100%, calc((100dvh - 130px) * 1.5484));
+      margin:0 auto;
+    }
+    .overlay{ position:fixed; inset:0; z-index:60; padding:10px; overflow-y:auto; }
+    .overlay-card{ padding:14px 18px 12px; margin:auto; max-height:none; overflow:visible; }
+    .overlay-card h1{ font-size:1.35rem; }
+    .overlay-card h2{ font-size:1.2rem; }
+    .overlay-card p{ font-size:.86rem; margin:4px 0; }
+    .overlay-card p.shift-line{ margin:8px 0; padding:6px 4px; }
+    .overlay-card .howto{ font-size:.82rem; margin:6px auto 2px; }
+    .overlay-card .howto li{ margin:2px 0; }
+    /* タイトルカードの説明段落は縦が足りない画面では省略し、
+       遊び方リストとスタートボタンを必ず収める */
+    #titleOverlay .overlay-card > p:not(.kicker):not(.shift-line){ display:none; }
+    .btn-primary{ margin-top:8px; min-height:44px; padding:9px 26px; }
+    .banner{ font-size:.82rem; }
+  }
   @media (prefers-reduced-motion: reduce){
     .progress-fill,.banner{ transition:none; }
   }
