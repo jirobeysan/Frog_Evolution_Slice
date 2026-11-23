@@ -402,6 +402,15 @@ function wrapPos(o){
 
 /* ---------- 音（Web Audio合成のみ） ---------- */
 var audioCtx = null, soundOn = true;
+/* スタート押下（ユーザー操作）のタイミングで音声を初期化する。
+   ブラウザの自動再生制限への対応：AudioContextの生成とresumeを
+   ゲームループ側ではなく操作のハンドラ内で済ませる（2026-11-23）。 */
+function initAudio(){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+  }catch(e){ /* 音が出なくてもゲームは続行 */ }
+}
 function beep(freq, dur, type, vol, when){
   if(!soundOn) return;
   try{
@@ -506,6 +515,7 @@ function floatText(x, y, text, color){
 
 /* ---------- ゲーム進行 ---------- */
 function startGame(){
+  initAudio();
   state = newState();
   state.mode = "playing";
   state.frog.inv = 1.2;
