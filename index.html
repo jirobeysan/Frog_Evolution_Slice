@@ -110,6 +110,7 @@
   .result-cell{ background:var(--panel-2); border:1px solid var(--line); border-radius:10px; padding:8px 16px; min-width:118px; }
   .result-cell .r-label{ font-size:.72rem; color:var(--ink-soft); letter-spacing:.06em; }
   .result-cell .r-value{ font-size:1.3rem; font-weight:800; font-variant-numeric:tabular-nums; }
+  .score-detail{ font-size:.85rem; color:var(--ink-soft); margin:8px 0 2px; }
   .btn-primary{
     background:var(--accent); color:#fff; border:none; border-radius:10px;
     padding:12px 34px; font-size:1.05rem; font-weight:800; margin-top:14px; min-height:50px;
@@ -269,9 +270,10 @@
         <p>In your slippery final form, you took down the boss Oniyanma. The snakes can't catch you anymore — they can only knock you flying.</p>
         <div class="result-grid">
           <div class="result-cell"><div class="r-label">Time</div><div class="r-value" id="clearTime">0:00</div></div>
-          <div class="result-cell"><div class="r-label">Prey Eaten</div><div class="r-value"><span id="clearEaten">30</span></div></div>
+          <div class="result-cell"><div class="r-label">Score</div><div class="r-value" id="clearScore">0</div></div>
           <div class="result-cell"><div class="r-label">Caught by Snakes</div><div class="r-value"><span id="clearCaught">0</span> times</div></div>
         </div>
+        <p class="score-detail" id="clearScoreDetail"></p>
         <button class="btn-primary" id="againBtn" type="button">Play Again</button>
       </div>
     </div>
@@ -314,10 +316,10 @@
     <section aria-labelledby="ruleH">
       <h2 id="ruleH">Arena Rules</h2>
       <ul class="prey-list">
-        <li><b>Midge</b><span>Slow-drifting first prey</span></li>
-        <li><b>Grasshopper</b><span>Hops away when you get close</span></li>
-        <li><b>Dragonfly</b><span>Darts quickly over the pond</span></li>
-        <li><b>Oniyanma</b><span>The final form's opponent — the fastest fleer of all. The very last one is a boss: it takes 5 tongue hits, and after each hit it dashes to a random spot, invincible while it flees</span></li>
+        <li><b>Midge</b><span>Slow-drifting first prey · 10 pts</span></li>
+        <li><b>Grasshopper</b><span>Hops away when you get close · 20 pts</span></li>
+        <li><b>Dragonfly</b><span>Darts quickly over the pond · 30 pts</span></li>
+        <li><b>Oniyanma</b><span>The final form's opponent — the fastest fleer of all. The very last one is a boss: it takes 5 tongue hits, and after each hit it dashes to a random spot, invincible while it flees · 50 pts (the boss is worth 150 pts)</span></li>
         <li><b>Snakes (predators) ×2</b><span>Two big, long snakes patrol the arena on separate routes. Get caught before the final form and this stage's eaten count resets — you restart from the pond's edge</span></li>
       </ul>
       <ul class="rules">
@@ -358,15 +360,16 @@ var TOTAL_GOAL = 30;
 
 /* 獲物の種類 */
 var PREY_TYPES = {
-  kobae:    { label:"Midge",    radius:8,  speed:36 },
-  batta:    { label:"Grasshopper",    radius:11, speed:52 },
-  tonbo:    { label:"Dragonfly",    radius:12, speed:118 },
-  oniyanma: { label:"Oniyanma", radius:16, speed:158 }
+  kobae:    { label:"Midge",    radius:8,  speed:36, score:10 },
+  batta:    { label:"Grasshopper",    radius:11, speed:52, score:20 },
+  tonbo:    { label:"Dragonfly",    radius:12, speed:118, score:30 },
+  oniyanma: { label:"Oniyanma", radius:16, speed:158, score:50 }
 };
 
 /* ラストのオニヤンマ（ボス）［シュン決定 2026-11-27］：舌を5回当てないと捕食できない。
    当たるたびにランダムな位置へ高速移動して逃げ、逃げている間は無敵。接触では食べられない */
 var BOSS_HP = 5;
+var BOSS_SCORE = 150; /* ボスを仕留めた時の点数［提案］ */
 var BOSS_DASH_SPEED = 560; /* px/秒。通常のオニヤンマ（158）やカエル（最大262）より明確に速い */
 
 /* ヘビの巡回路（池と草原を横切るループ）。2匹は別ルートで巡回する */
@@ -392,12 +395,17 @@ var canvas = document.getElementById("game");
 var ctx = canvas.getContext("2d");
 var state = null;
 
+function emptyTypeCounts(){ return { kobae:0, batta:0, tonbo:0, oniyanma:0, boss:0 }; }
 function newState(){
   return {
     mode:"title",           /* title | playing | evo | clear */
     paused:false,
     stage:0,
     stageEaten:0,
+    score:0,                /* 確定済みスコア（進化で銀行入り） */
+    stageScore:0,           /* 現在の段階で稼いだスコア（ヘビに捕まると消える） */
+    typeCounts:emptyTypeCounts(),
+    stageTypeCounts:emptyTypeCounts(),
     caughtCount:0,
     elapsed:0,
     frog:{ x:W*0.62, y:H*0.66, vx:0, vy:0, face:1, hop:0, inv:0, tongueT:0, tongueTarget:null, tongueCd:0, kbX:0, kbY:0, kbT:0 },
@@ -571,10 +579,13 @@ function togglePause(){
 }
 
 function eatPrey(p){
+  var pts = p.boss ? BOSS_SCORE : (PREY_TYPES[p.type].score || 0);
+  state.stageScore += pts;
+  state.stageTypeCounts[p.boss ? "boss" : p.type]++;
   state.prey.splice(state.prey.indexOf(p), 1);
   state.stageEaten++;
   burst(p.x, p.y, "#fff59d", 10);
-  floatText(p.x, p.y - 14, "+1", "#ffffff");
+  floatText(p.x, p.y - 14, "+" + pts, "#ffffff");
   sndEat();
   if(state.stageEaten >= STAGES[state.stage].need){
     if(state.stage >= 3){ clearGame(); }
@@ -627,7 +638,23 @@ function hitBoss(p){
   p.dashX = tx; p.dashY = ty; p.dashT = 1;
 }
 
+/* 現在の段階で稼いだスコアと内訳を確定させる（進化時とクリア時） */
+function bankStageScore(){
+  state.score += state.stageScore; state.stageScore = 0;
+  for(var k in state.stageTypeCounts){ state.typeCounts[k] += state.stageTypeCounts[k]; state.stageTypeCounts[k] = 0; }
+}
+function scoreDetailText(){
+  var c = state.typeCounts, parts = [];
+  if(c.kobae)    parts.push("Midges " + c.kobae + " × " + PREY_TYPES.kobae.score + " = " + (c.kobae * PREY_TYPES.kobae.score));
+  if(c.batta)    parts.push("Grasshoppers " + c.batta + " × " + PREY_TYPES.batta.score + " = " + (c.batta * PREY_TYPES.batta.score));
+  if(c.tonbo)    parts.push("Dragonflies " + c.tonbo + " × " + PREY_TYPES.tonbo.score + " = " + (c.tonbo * PREY_TYPES.tonbo.score));
+  if(c.oniyanma) parts.push("Oniyanma " + c.oniyanma + " × " + PREY_TYPES.oniyanma.score + " = " + (c.oniyanma * PREY_TYPES.oniyanma.score));
+  if(c.boss)     parts.push("Boss " + c.boss + " × " + BOSS_SCORE + " = " + (c.boss * BOSS_SCORE));
+  return parts.join(" · ");
+}
+
 function evolve(){
+  bankStageScore();
   state.stage++;
   state.stageEaten = 0;
   state.mode = "evo";
@@ -645,6 +672,8 @@ function evolve(){
 function caught(){
   state.caughtCount++;
   state.stageEaten = 0;
+  state.stageScore = 0;                    /* この段階で稼いだスコアも消える */
+  state.stageTypeCounts = emptyTypeCounts();
   state.shake = 0.45;
   state.frog.x = W*0.62; state.frog.y = H*0.66;
   state.frog.vx = 0; state.frog.vy = 0;
@@ -677,9 +706,11 @@ function slip(s){
 }
 
 function clearGame(){
+  bankStageScore();
   state.mode = "clear";
   document.getElementById("clearTime").textContent = fmtTime(state.elapsed);
-  document.getElementById("clearEaten").textContent = TOTAL_GOAL;
+  document.getElementById("clearScore").textContent = state.score;
+  document.getElementById("clearScoreDetail").textContent = scoreDetailText();
   document.getElementById("clearCaught").textContent = state.caughtCount;
   document.getElementById("clearOverlay").classList.add("show");
   burst(state.frog.x, state.frog.y, "#ffe082", 40);
