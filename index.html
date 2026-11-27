@@ -244,7 +244,7 @@
         <p>Keep eating prey in a small pond-and-grassland arena and the frog evolves three times: faster legs, a longer tongue, and finally a slippery skin. Get caught by one of the two big, long snakes and this stage's eaten count resets. In the final form you can't be caught — but a snake hit will knock you flying.</p>
         <ul class="howto">
           <li><b>Just move</b>: WASD / arrow keys; on a phone, tap where you want to go</li>
-          <li><b>The edges wrap around</b>: the frog slips through the edge and comes out the other side, so cornered prey can't get away</li>
+          <li><b>The edges wrap around</b>: prey slip through the edge and come out the other side. But a tap always sends the frog straight across the inside of the screen — it never takes the shortcut through the edge</li>
           <li><b>Eating is automatic</b>: just touch the prey. After evolving, the tongue shoots out on its own</li>
           <li><b>Goal</b>: eat 30 prey in total, reach the final form, and take down the Oniyanma — the last one is a boss that takes 5 tongue hits</li>
         </ul>
@@ -322,7 +322,7 @@
       </ul>
       <ul class="rules">
         <li>There is no attack button. You play by moving only.</li>
-        <li>Frogs and insects don't stop at the screen edge — they pass through and appear on the other side. Nothing piles up at the edges, and prey cornered at the edge can still be chased down.</li>
+        <li>Insects don't stop at the screen edge — they pass through and appear on the other side, so nothing piles up at the edges. The frog wraps around too when it runs off the edge, but tapped movement always stays inside the screen.</li>
         <li>One run is 30 prey in total and takes about 3–5 minutes.</li>
       </ul>
     </section>
@@ -732,10 +732,10 @@ function update(dt){
     /* キーボード入力が優先され、移動目標は解除される（EVOSUVACと同じ） */
     moveTarget.active = false;
   } else if(moveTarget.active){
-    /* タップ移動：目標との差は端を挟んで計算するので、端の向こう側の地点を
-       タップしても最短方向へ進む。到達したら目標を解除する */
-    var spanXp = W - MARGIN*2, spanYp = H - MARGIN*2;
-    var mdx = wrapDelta(moveTarget.x - f.x, spanXp), mdy = wrapDelta(moveTarget.y - f.y, spanYp);
+    /* タップ移動は画面端を横切らない［シュン決定 2026-11-27］：端を通り抜ける方が
+       近くても近道はせず、目標との差をそのまま使って必ず画面の内側を直進する。
+       到達したら目標を解除する（端を通り抜ける移動はキー操作・ノックバック・獲物だけ） */
+    var mdx = moveTarget.x - f.x, mdy = moveTarget.y - f.y;
     var md = Math.sqrt(mdx*mdx + mdy*mdy);
     if(md > 10){ mx = mdx/md; my = mdy/md; }
     else moveTarget.active = false;
