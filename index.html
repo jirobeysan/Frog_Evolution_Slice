@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>カエル進化スライス</title>
+<title>Frog Evolution Slice</title>
 <!--
   カエル進化スライス — EVOSUVAC（ボクセル生態系プロトタイプ）から切り出した
   Game Off 2026 用の遊べる切片。単一HTMLファイル / 外部アセット・外部ライブラリなし。
@@ -206,19 +206,19 @@
   <!-- HUD -->
   <div class="hud" role="status" aria-live="off">
     <div class="hud-cell">
-      <div class="hud-label">現在の段階</div>
-      <div class="hud-value" id="hudStage">小さなカエル</div>
+      <div class="hud-label">Stage</div>
+      <div class="hud-value" id="hudStage">Little Frog</div>
     </div>
     <div class="hud-cell">
-      <div class="hud-label">食べた数（合計）</div>
-      <div class="hud-value"><span id="hudEaten">0</span> <small>/ 30 匹</small></div>
+      <div class="hud-label">Eaten (Total)</div>
+      <div class="hud-value"><span id="hudEaten">0</span> <small>/ 30</small></div>
     </div>
     <div class="hud-cell">
-      <div class="hud-label" id="hudNextLabel">次の進化まで</div>
-      <div class="hud-value">あと <span id="hudNext">7</span> <small>匹</small></div>
+      <div class="hud-label" id="hudNextLabel">Next Evolution</div>
+      <div class="hud-value"><span id="hudNext">7</span> <small>to go</small></div>
     </div>
     <div class="hud-cell">
-      <div class="hud-label">経過時間</div>
+      <div class="hud-label">Time</div>
       <div class="hud-value" id="hudTime" style="font-variant-numeric:tabular-nums;">0:00</div>
     </div>
   </div>
@@ -227,36 +227,36 @@
       <span class="pip" id="pip0"></span><span class="pip" id="pip1"></span><span class="pip" id="pip2"></span><span class="pip" id="pip3"></span>
     </div>
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-    <div class="progress-text" id="progressText">進化 0 / 3</div>
+    <div class="progress-text" id="progressText">Evolution 0 / 3</div>
   </div>
 
   <!-- Game stage -->
-  <div class="stage-wrap" id="stageWrap" tabindex="0" aria-label="ゲーム画面。WASDキーか矢印キー、またはタップした地点への移動でカエルを動かします。">
+  <div class="stage-wrap" id="stageWrap" tabindex="0" aria-label="Game screen. Move the frog with the WASD or arrow keys, or by tapping a destination.">
     <canvas id="game" width="960" height="620"></canvas>
     <div class="banner" id="banner"></div>
 
     <!-- Title -->
     <div class="overlay show" id="titleOverlay">
       <div class="overlay-card">
-        <p class="kicker">EVOSUVAC 切片 ／ GAME OFF 2026</p>
-        <h1>カエル進化スライス</h1>
-        <p class="shift-line">食べて進化、SHIFTして池の頂点へ</p>
-        <p>池と草原の小さなアリーナで獲物を食べ続けると、カエルは3回進化します。脚が速くなり、舌が伸び、最後はヌルヌルの肌に。大きくて長い2匹のヘビに捕まると、その段階で食べた数がリセットされます。最終形態では捕まりませんが、当たると弾き飛ばされます。</p>
+        <p class="kicker">AN EVOSUVAC SLICE / GAME OFF 2026</p>
+        <h1>Frog Evolution Slice</h1>
+        <p class="shift-line">Eat, evolve, and SHIFT to the top of the pond</p>
+        <p>Keep eating prey in a small pond-and-grassland arena and the frog evolves three times: faster legs, a longer tongue, and finally a slippery skin. Get caught by one of the two big, long snakes and this stage's eaten count resets. In the final form you can't be caught — but a snake hit will knock you flying.</p>
         <ul class="howto">
-          <li><b>移動だけ</b>： WASD／矢印キー、スマホはタップした地点へ移動</li>
-          <li><b>画面端は通り抜け</b>：カエルも端を越えて反対側から出てきます。追い詰めた獲物を逃がしません</li>
-          <li><b>捕食は自動</b>：獲物に触れるだけ。進化すると舌が勝手に伸びます</li>
-          <li><b>目標</b>：合計30匹食べて最終形態になり、オニヤンマを仕留める</li>
+          <li><b>Just move</b>: WASD / arrow keys; on a phone, tap where you want to go</li>
+          <li><b>The edges wrap around</b>: the frog slips through the edge and comes out the other side, so cornered prey can't get away</li>
+          <li><b>Eating is automatic</b>: just touch the prey. After evolving, the tongue shoots out on its own</li>
+          <li><b>Goal</b>: eat 30 prey in total, reach the final form, and take down the Oniyanma — the last one is a boss that takes 5 tongue hits</li>
         </ul>
-        <button class="btn-primary" id="startBtn" type="button">ゲームスタート</button>
+        <button class="btn-primary" id="startBtn" type="button">Start Game</button>
       </div>
     </div>
 
     <!-- Evolution -->
     <div class="overlay" id="evoOverlay">
       <div class="overlay-card">
-        <p class="kicker">SHIFT — 進化</p>
-        <h2 id="evoTitle">脚力カエルに進化！</h2>
+        <p class="kicker">SHIFT — EVOLUTION</p>
+        <h2 id="evoTitle">Evolved into Strong-Legged Frog!</h2>
         <p id="evoDesc"></p>
       </div>
     </div>
@@ -265,70 +265,70 @@
     <div class="overlay" id="clearOverlay">
       <div class="overlay-card">
         <p class="kicker">CLEAR</p>
-        <h2>池の頂点に到達</h2>
-        <p>ヌルヌルの最終形態でオニヤンマを仕留めた。ヘビに捕まることはもうない——当たれば弾かれるだけだ。</p>
+        <h2>Top of the Pond</h2>
+        <p>In your slippery final form, you took down the boss Oniyanma. The snakes can't catch you anymore — they can only knock you flying.</p>
         <div class="result-grid">
-          <div class="result-cell"><div class="r-label">所要時間</div><div class="r-value" id="clearTime">0:00</div></div>
-          <div class="result-cell"><div class="r-label">食べた総数</div><div class="r-value"><span id="clearEaten">30</span> 匹</div></div>
-          <div class="result-cell"><div class="r-label">ヘビに捕まった</div><div class="r-value"><span id="clearCaught">0</span> 回</div></div>
+          <div class="result-cell"><div class="r-label">Time</div><div class="r-value" id="clearTime">0:00</div></div>
+          <div class="result-cell"><div class="r-label">Prey Eaten</div><div class="r-value"><span id="clearEaten">30</span></div></div>
+          <div class="result-cell"><div class="r-label">Caught by Snakes</div><div class="r-value"><span id="clearCaught">0</span> times</div></div>
         </div>
-        <button class="btn-primary" id="againBtn" type="button">もう一度遊ぶ</button>
+        <button class="btn-primary" id="againBtn" type="button">Play Again</button>
       </div>
     </div>
   </div>
 
   <div class="controls-row">
-    <button class="btn-ghost" id="pauseBtn" type="button">一時停止</button>
-    <button class="btn-ghost" id="resetBtn" type="button">はじめから</button>
-    <button class="btn-ghost" id="soundBtn" type="button">音：オン</button>
-    <span class="controls-note">移動：WASD／矢印キー、タップ移動　／　一時停止：P または Esc</span>
+    <button class="btn-ghost" id="pauseBtn" type="button">Pause</button>
+    <button class="btn-ghost" id="resetBtn" type="button">Restart</button>
+    <button class="btn-ghost" id="soundBtn" type="button">Sound: On</button>
+    <span class="controls-note">Move: WASD / arrow keys, or tap &nbsp;·&nbsp; Pause: P or Esc</span>
   </div>
 
   <!-- Guides -->
   <div class="guide">
     <section aria-labelledby="chainH">
-      <h2 id="chainH">進化チェーン（これだけ）</h2>
+      <h2 id="chainH">Evolution Chain (the only mechanic)</h2>
       <ol class="chain">
         <li>
           <span class="dot" style="background:#9ccc65;"></span>
-          <div><b>小さなカエル</b><span>まずはコバエを追いかけて食べる。脚も舌も、まだ普通。</span></div>
-          <span class="need">7匹で進化</span>
+          <div><b>Little Frog</b><span>Start by chasing down midges. Legs and tongue are still ordinary.</span></div>
+          <span class="need">Evolve after 7</span>
         </li>
         <li>
           <span class="dot" style="background:#7cb342;"></span>
-          <div><b>脚力カエル</b><span>移動が速くなり、ピョンピョン跳ねて進むホップ移動に。逃げるバッタに追いつける。</span></div>
-          <span class="need">9匹で進化</span>
+          <div><b>Strong-Legged Frog</b><span>Faster movement, and you travel in bouncy hops. Now you can catch fleeing grasshoppers.</span></div>
+          <span class="need">Evolve after 9</span>
         </li>
         <li>
           <span class="dot" style="background:#558b2f;"></span>
-          <div><b>長舌カエル</b><span>舌が届く範囲（うっすら見える輪）に入った獲物に、自動で舌が伸びる。届く前に射程外へ逃げられるとミス。端越しには届かない。</span></div>
-          <span class="need">11匹で進化</span>
+          <div><b>Long-Tongue Frog</b><span>Your tongue auto-fires at prey inside its range (the faint ring). If the prey escapes the range before the tongue lands, it's a miss. The tongue can't reach across the edge.</span></div>
+          <span class="need">Evolve after 11</span>
         </li>
         <li>
           <span class="dot" style="background:#26a69a;"></span>
-          <div><b>ヌルヌルカエル（最終形態）</b><span>全身が光るヌルヌル肌。ヘビに捕まることはないが、当たると弾き飛ばされて操作が利きにくくなる。仕上げにオニヤンマを3匹。</span></div>
-          <span class="need">頂点まで3匹</span>
+          <div><b>Slippery Frog (Final Form)</b><span>A shiny, slippery skin over your whole body. Snakes can't catch you, but a hit knocks you back and throws off your control. Finish with 3 Oniyanma.</span></div>
+          <span class="need">3 to the top</span>
         </li>
       </ol>
     </section>
     <section aria-labelledby="ruleH">
-      <h2 id="ruleH">アリーナのルール</h2>
+      <h2 id="ruleH">Arena Rules</h2>
       <ul class="prey-list">
-        <li><b>コバエ</b><span>ゆっくり漂う最初の獲物</span></li>
-        <li><b>バッタ</b><span>近づくと跳ねて逃げる</span></li>
-        <li><b>トンボ</b><span>池の上を速く飛び回る</span></li>
-        <li><b>オニヤンマ</b><span>最終形態の相手。最速で逃げ回る</span></li>
-        <li><b>ヘビ（天敵）×2匹</b><span>大きくて長い2匹が別ルートでアリーナを巡回中。最終形態になる前に捕まると、その段階で食べた数がリセットされ、池のほとりからやり直し</span></li>
+        <li><b>Midge</b><span>Slow-drifting first prey</span></li>
+        <li><b>Grasshopper</b><span>Hops away when you get close</span></li>
+        <li><b>Dragonfly</b><span>Darts quickly over the pond</span></li>
+        <li><b>Oniyanma</b><span>The final form's opponent — the fastest fleer of all. The very last one is a boss: it takes 5 tongue hits, and after each hit it dashes to a random spot, invincible while it flees</span></li>
+        <li><b>Snakes (predators) ×2</b><span>Two big, long snakes patrol the arena on separate routes. Get caught before the final form and this stage's eaten count resets — you restart from the pond's edge</span></li>
       </ul>
       <ul class="rules">
-        <li>攻撃ボタンはありません。移動だけで遊びます。</li>
-        <li>カエルも昆虫も画面端で止まらず、端を抜けて反対側から現れます。端に溜まらず、端まで追い詰めた獲物もそのまま追いかけて捕まえられます。</li>
-        <li>1プレイは合計30匹・3〜5分が目安です。</li>
+        <li>There is no attack button. You play by moving only.</li>
+        <li>Frogs and insects don't stop at the screen edge — they pass through and appear on the other side. Nothing piles up at the edges, and prey cornered at the edge can still be chased down.</li>
+        <li>One run is 30 prey in total and takes about 3–5 minutes.</li>
       </ul>
     </section>
   </div>
 
-  <footer>EVOSUVAC（ボクセル生態系プロトタイプ）の Game Off 2026 用切片 ／ 単一HTMLファイル・外部アセットなし</footer>
+  <footer>A Game Off 2026 slice of EVOSUVAC (voxel ecosystem prototype) / Single HTML file, no external assets</footer>
 </div>
 
 <script>
@@ -344,25 +344,30 @@ var MARGIN = 34; /* アリーナの壁 */
 
 /* 進化段階。need は「その段階で食べる数」。累計: 7 / 16 / 27 / 30 */
 var STAGES = [
-  { name:"小さなカエル",       speed:178, radius:17, tongue:0,   need:7,
+  { name:"Little Frog",       speed:178, radius:17, tongue:0,   need:7,
     evoDesc:"" },
-  { name:"脚力カエル",         speed:238, radius:20, tongue:0,   need:9,
-    evoDesc:"脚力がついた。移動が速くなり、ピョンピョン跳ねて進める。逃げるバッタにも追いつける。" },
-  { name:"長舌カエル",         speed:248, radius:23, tongue:158, need:11,
-    evoDesc:"舌が長く伸びた。輪の範囲に入った獲物に舌が自動で伸びる。ただし舌が届く前に射程外へ逃げられるとミスになる。端の向こう側には届かない。" },
-  { name:"ヌルヌルカエル",     speed:262, radius:26, tongue:172, need:3,
-    evoDesc:"最終形態。全身ヌルヌルの肌で、ヘビに捕まることはない。ただし当たると弾き飛ばされるので、近づきすぎは禁物。仕上げにオニヤンマを3匹仕留めよう。" }
+  { name:"Strong-Legged Frog",         speed:238, radius:20, tongue:0,   need:9,
+    evoDesc:"Your legs are stronger now. You move faster and travel in bouncy hops — fast enough to catch fleeing grasshoppers." },
+  { name:"Long-Tongue Frog",         speed:248, radius:23, tongue:158, need:11,
+    evoDesc:"Your tongue stretches far. It auto-fires at prey inside the ring's range — but if the prey escapes the range before the tongue lands, it's a miss. It can't reach across the edge." },
+  { name:"Slippery Frog",     speed:262, radius:26, tongue:172, need:3,
+    evoDesc:"Final form. Your whole body is slippery, so snakes can't catch you — but a hit knocks you flying, so don't get too close. Finish by taking down 3 Oniyanma. The last one is a boss: land 5 tongue hits!" }
 ];
 var CUM_BEFORE = [0, 7, 16, 27];
 var TOTAL_GOAL = 30;
 
 /* 獲物の種類 */
 var PREY_TYPES = {
-  kobae:    { label:"コバエ",    radius:8,  speed:36 },
-  batta:    { label:"バッタ",    radius:11, speed:52 },
-  tonbo:    { label:"トンボ",    radius:12, speed:118 },
-  oniyanma: { label:"オニヤンマ", radius:16, speed:158 }
+  kobae:    { label:"Midge",    radius:8,  speed:36 },
+  batta:    { label:"Grasshopper",    radius:11, speed:52 },
+  tonbo:    { label:"Dragonfly",    radius:12, speed:118 },
+  oniyanma: { label:"Oniyanma", radius:16, speed:158 }
 };
+
+/* ラストのオニヤンマ（ボス）［シュン決定 2026-11-27］：舌を5回当てないと捕食できない。
+   当たるたびにランダムな位置へ高速移動して逃げ、逃げている間は無敵。接触では食べられない */
+var BOSS_HP = 5;
+var BOSS_DASH_SPEED = 560; /* px/秒。通常のオニヤンマ（158）やカエル（最大262）より明確に速い */
 
 /* ヘビの巡回路（池と草原を横切るループ）。2匹は別ルートで巡回する */
 var SNAKE_PATH = [
@@ -523,10 +528,14 @@ function spawnPrey(){
   state.prey.push({
     type:type, x:x, y:y, vx:rand(-1,1), vy:rand(-1,1),
     r:def.radius, speed:def.speed,
-    wander:rand(0,Math.PI*2), hopT:rand(0.4,1.4), flap:rand(0,Math.PI*2), dartT:rand(0.5,1.2)
+    wander:rand(0,Math.PI*2), hopT:rand(0.4,1.4), flap:rand(0,Math.PI*2), dartT:rand(0.5,1.2),
+    boss:false, hp:0, dashT:0, dashX:0, dashY:0
   });
 }
-function ensurePrey(){ while(state.prey.length < preyTargetCount()) spawnPrey(); }
+function ensurePrey(){
+  if(state.prey.some(function(p){ return p.boss; })) return; /* ボス戦中は補充しない */
+  while(state.prey.length < preyTargetCount()) spawnPrey();
+}
 
 /* ---------- 演出 ---------- */
 function burst(x, y, color, n){
@@ -549,16 +558,16 @@ function startGame(){
   document.getElementById("titleOverlay").classList.remove("show");
   document.getElementById("clearOverlay").classList.remove("show");
   document.getElementById("evoOverlay").classList.remove("show");
-  document.getElementById("pauseBtn").textContent = "一時停止";
+  document.getElementById("pauseBtn").textContent = "Pause";
   syncHUD();
-  showBanner("コバエを7匹食べて進化しよう");
+  showBanner("Eat 7 midges to evolve!");
   document.getElementById("stageWrap").focus();
 }
 function togglePause(){
   if(state.mode !== "playing") return;
   state.paused = !state.paused;
-  document.getElementById("pauseBtn").textContent = state.paused ? "再開する" : "一時停止";
-  if(state.paused) showBanner("一時停止中");
+  document.getElementById("pauseBtn").textContent = state.paused ? "Resume" : "Pause";
+  if(state.paused) showBanner("Paused");
 }
 
 function eatPrey(p){
@@ -571,8 +580,51 @@ function eatPrey(p){
     if(state.stage >= 3){ clearGame(); }
     else { evolve(); }
   }
+  /* 最終段階であと1匹のところまで来たら、残りのオニヤンマをボスにする［シュン決定 2026-11-27］ */
+  if(state.mode === "playing" && state.stage === 3 && state.stageEaten === STAGES[3].need - 1) makeBoss();
   ensurePrey();
   syncHUD();
+}
+
+/* 最後のオニヤンマをボスにする。他の獲物は退場し、ボス1匹だけが残る */
+function makeBoss(){
+  var boss = null;
+  for(var i = 0; i < state.prey.length; i++){
+    if(state.prey[i].type === "oniyanma"){ boss = state.prey[i]; break; }
+  }
+  if(!boss){
+    /* 前の段階の獲物しか残っていない場合は、オニヤンマを1匹出してボスにする */
+    state.prey = [];
+    spawnPrey();
+    boss = state.prey[state.prey.length - 1];
+  }
+  if(!boss || boss.boss) return;
+  state.prey = [boss];
+  boss.boss = true;
+  boss.hp = BOSS_HP;
+  boss.r = 21; /* 通常のオニヤンマ（16）より一回り大きい */
+  boss.dashT = 0;
+  burst(boss.x, boss.y, "#ffb300", 26);
+  beep(147, 0.20, "sawtooth", 0.10); beep(110, 0.32, "sawtooth", 0.10, 0.12);
+  showBanner("The last Oniyanma is a BOSS! Land 5 tongue hits!", "bad");
+}
+
+/* ボスへの舌ヒット：5回目で捕食。それ以外は満タン回復ではなく逃走する */
+function hitBoss(p){
+  if(p.dashT > 0) return; /* 逃げている間は無敵 */
+  p.hp--;
+  burst(p.x, p.y, "#ffb300", 14);
+  if(p.hp <= 0){ eatPrey(p); return; }
+  floatText(p.x, p.y - 28, "Hit! " + p.hp + " to go", "#ffd54f");
+  beep(160, 0.14, "sawtooth", 0.10);
+  /* ランダムな位置へ高速移動して逃げる（ある程度離れた場所を選ぶ）。逃げ切るまで無敵 */
+  var tx = p.x, ty = p.y, tries = 0;
+  do{
+    tx = rand(MARGIN+26, W-MARGIN-26);
+    ty = rand(MARGIN+26, H-MARGIN-26);
+    tries++;
+  }while(tries < 12 && torusDist(p.x, p.y, tx, ty) < 260);
+  p.dashX = tx; p.dashY = ty; p.dashT = 1;
 }
 
 function evolve(){
@@ -582,7 +634,7 @@ function evolve(){
   state.evoT = 2.4;
   state.frog.inv = Math.max(state.frog.inv, 2.6);
   var st = STAGES[state.stage];
-  document.getElementById("evoTitle").textContent = st.name + "に進化！";
+  document.getElementById("evoTitle").textContent = "Evolved into " + st.name + "!";
   document.getElementById("evoDesc").textContent = st.evoDesc;
   document.getElementById("evoOverlay").classList.add("show");
   burst(state.frog.x, state.frog.y, "#c5e1a5", 30);
@@ -601,7 +653,7 @@ function caught(){
   /* テレポートしたので、移動目標は解除する */
   moveTarget.active = false;
   state.snakes.forEach(function(s){ s.wp = 0; });
-  showBanner("ヘビに捕まった！この段階で食べた数がリセット", "bad");
+  showBanner("Caught by a snake! This stage's count has been reset", "bad");
   sndCaught();
   syncHUD();
 }
@@ -618,8 +670,8 @@ function slip(s){
   state.shake = Math.max(state.shake, 0.2);
   burst(f.x, f.y, "#b2dfdb", 10);
   state.frog.inv = Math.max(state.frog.inv, 1.4);
-  floatText(state.frog.x, state.frog.y - 34, "ヌルッ！弾かれた", "#b2dfdb");
-  showBanner("ヌルヌル肌で捕まらなかったが、弾き飛ばされた！", "good");
+  floatText(state.frog.x, state.frog.y - 34, "Slip! Knocked back", "#b2dfdb");
+  showBanner("Too slippery to catch — but you got knocked back!", "good");
   sndSlip();
   beep(180, 0.16, "sine", 0.10); /* 弾かれた鈍い音 */
 }
@@ -644,10 +696,10 @@ function syncHUD(){
   document.getElementById("hudStage").textContent = STAGES[state.stage].name;
   document.getElementById("hudEaten").textContent = totalEaten();
   var isFinal = state.stage >= 3;
-  document.getElementById("hudNextLabel").textContent = isFinal ? "頂点まで（オニヤンマ）" : "次の進化まで";
+  document.getElementById("hudNextLabel").textContent = isFinal ? "To the Top (Oniyanma)" : "Next Evolution";
   document.getElementById("hudNext").textContent = Math.max(0, STAGES[state.stage].need - state.stageEaten);
   document.getElementById("progressFill").style.width = (totalEaten()/TOTAL_GOAL*100) + "%";
-  document.getElementById("progressText").textContent = "進化 " + state.stage + " / 3";
+  document.getElementById("progressText").textContent = "Evolution " + state.stage + " / 3";
   for(var i=0;i<4;i++) document.getElementById("pip"+i).className = "pip" + (i <= state.stage ? " on" : "");
 }
 
@@ -731,13 +783,17 @@ function update(dt){
          対象にならず、端越しの狙撃も起きない。接触捕食は従来通り端を挟んでも成立する */
       if(f.tongueTarget && state.prey.indexOf(f.tongueTarget) >= 0){
         var td = dist(f.x, f.y, f.tongueTarget.x, f.tongueTarget.y) - f.tongueTarget.r;
-        if(td <= st.tongue) eatPrey(f.tongueTarget);
+        if(td <= st.tongue){
+          if(f.tongueTarget.boss) hitBoss(f.tongueTarget);
+          else eatPrey(f.tongueTarget);
+        }
       }
       f.tongueTarget = null;
     }
   } else if(st.tongue > 0 && f.tongueCd <= 0){
     var nearest = null, nd = 1e9;
     state.prey.forEach(function(p){
+      if(p.boss && p.dashT > 0) return; /* 逃げている間のボスは無敵で、舌の対象にもならない */
       var d = dist(f.x, f.y, p.x, p.y) - p.r;
       if(d < nd){ nd = d; nearest = p; }
     });
@@ -751,6 +807,7 @@ function update(dt){
   /* --- 接触で捕食（端を挟んだ近さでも捕食する） --- */
   for(var i = state.prey.length-1; i >= 0; i--){
     var p = state.prey[i];
+    if(p.boss) continue; /* ボスは接触では食べられない。舌を5回当てる必要がある */
     if(torusDist(f.x, f.y, p.x, p.y) < st.radius + p.r + 2){ eatPrey(p); if(state.mode !== "playing") break; }
   }
   if(state.mode !== "playing") return;
@@ -782,6 +839,19 @@ function updatePrey(dt){
       }
       p.vx *= Math.pow(0.02, dt); p.vy *= Math.pow(0.02, dt);
       p.x += p.vx * dt; p.y += p.vy * dt;
+    } else if(p.boss && p.dashT > 0){
+      /* ボスの逃走：目標地点へ一直線に高速移動する（端は最短方向）。この間は無敵 */
+      var bdx = wrapDelta(p.dashX - p.x, W - MARGIN*2), bdy = wrapDelta(p.dashY - p.y, H - MARGIN*2);
+      var bd = Math.sqrt(bdx*bdx + bdy*bdy);
+      var bstep = BOSS_DASH_SPEED * dt;
+      if(bd <= bstep || bd < 4){
+        p.x = p.dashX; p.y = p.dashY; p.dashT = 0; p.dartT = 0.3;
+      } else {
+        p.x += bdx/bd * bstep; p.y += bdy/bd * bstep;
+        p.vx = bdx/bd; p.vy = bdy/bd;
+        state.particles.push({ x:p.x, y:p.y, vx:0, vy:0, life:0.3, t:0, color:"#ffca28", r:5 });
+      }
+      wrapPos(p);
     } else { /* tonbo / oniyanma：速く飛び、近づくと逃げる */
       p.dartT -= dt;
       if(p.dartT <= 0){
@@ -924,7 +994,7 @@ function draw(){
   if(state.paused && state.mode === "playing"){
     ctx.fillStyle = "rgba(10,20,10,0.45)"; ctx.fillRect(0,0,W,H);
     ctx.fillStyle = "#ffffff"; ctx.font = "bold 30px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText("一時停止中", W/2, H/2);
+    ctx.fillText("Paused", W/2, H/2);
   }
 }
 
@@ -994,6 +1064,12 @@ function drawArena(){
 
 function drawPrey(p){
   ctx.save(); ctx.translate(p.x, p.y);
+  if(p.boss){
+    if(p.dashT > 0) ctx.globalAlpha = 0.5; /* 逃げている間は無敵＝半透明 */
+    /* 脈打つ金のリング */
+    ctx.beginPath(); ctx.arc(0, 0, p.r + 7 + Math.sin(state.time*6) * 2, 0, Math.PI*2);
+    ctx.strokeStyle = "#ffb300"; ctx.lineWidth = 3; ctx.stroke();
+  }
   if(p.type === "kobae"){
     var bz = Math.sin(state.time*26 + p.flap) * 2;
     ctx.fillStyle = "rgba(255,255,255,0.75)";
@@ -1013,6 +1089,7 @@ function drawPrey(p){
     var big = p.type === "oniyanma";
     var dir = (p.vx >= 0 ? 1 : -1);
     ctx.scale(dir, 1);
+    if(p.boss) ctx.scale(1.3, 1.3); /* ボスは一回り大きく描く */
     var wflap = Math.sin(state.time*40 + p.flap) * 0.35;
     ctx.fillStyle = "rgba(255,255,255,0.65)";
     [-1,1].forEach(function(s){
@@ -1026,6 +1103,14 @@ function drawPrey(p){
     for(var seg=-2; seg<=2; seg++){ ctx.fillRect(seg*6.4 - 1.4, -4.4, 2.8, 8.8); }
     ctx.beginPath(); ctx.arc(big?16:12, -2.4, big?4.4:3.4, 0, Math.PI*2); ctx.fillStyle = "#b71c1c"; ctx.fill();
     ctx.beginPath(); ctx.arc(big?16:12, 2.4, big?4.4:3.4, 0, Math.PI*2); ctx.fill();
+  }
+  if(p.boss){
+    /* 残りヒット数のドット（頭上） */
+    for(var bi = 0; bi < BOSS_HP; bi++){
+      ctx.beginPath(); ctx.arc((bi - (BOSS_HP-1)/2) * 12, -36, 4.2, 0, Math.PI*2);
+      if(bi < p.hp){ ctx.fillStyle = "#ff7043"; ctx.fill(); }
+      else { ctx.strokeStyle = "rgba(255,112,67,0.8)"; ctx.lineWidth = 1.6; ctx.stroke(); }
+    }
   }
   ctx.restore();
 }
@@ -1065,7 +1150,7 @@ function drawSnake(s){
   ctx.restore();
   if(s.slipT > 0){
     ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#ffffff";
-    ctx.fillText("ツルッ…！", s.x, s.y - 44);
+    ctx.fillText("Slip...!", s.x, s.y - 44);
   }
 }
 
@@ -1170,12 +1255,12 @@ document.getElementById("startBtn").addEventListener("click", startGame);
 document.getElementById("againBtn").addEventListener("click", startGame);
 document.getElementById("resetBtn").addEventListener("click", function(){
   if(state.mode === "title") return;
-  startGame(); showBanner("はじめからやり直し");
+  startGame(); showBanner("Back to the beginning");
 });
 document.getElementById("pauseBtn").addEventListener("click", togglePause);
 document.getElementById("soundBtn").addEventListener("click", function(){
   soundOn = !soundOn;
-  this.textContent = soundOn ? "音：オン" : "音：オフ";
+  this.textContent = soundOn ? "Sound: On" : "Sound: Off";
   if(soundOn) sndEat();
 });
 
